@@ -1,4 +1,12 @@
+<<<<<<< HEAD
 # 🚀 Quantity Measurement Application – Frontend  
+=======
+<<<<<<< HEAD
+Quantity Measurement App - FrontEnd# 🚀 Quantity Measurement Application – Frontend  
+=======
+# 🚀 Quantity Measurement Application – Frontend  
+>>>>>>> 91eba6192d07bf701360a96e6722e37e927fa7f2
+>>>>>>> 8db15d733cb0cc4a9a949c29aa360c3c83c8b58f
 ## 📏 UI Development | Clean Code | Scalable Architecture  
 
 ---
