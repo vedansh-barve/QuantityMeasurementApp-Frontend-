@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import AuthBrand from '../components/AuthBrand';
 import PasswordInput from '../components/PasswordInput';
-// import { login, API_BASE } from '../api/client';  // ← export API_BASE from client.js
 import { useToast } from '../context/ToastContext';
 
 const GoogleIcon = () => (
@@ -28,15 +27,46 @@ export default function LoginPage() {
   const location = useLocation();
   const toast = useToast();
 
+  // Redirect if already logged in
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      navigate('/dashboard');
+    }
+  }, [navigate]);
+
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!email || !password) { toast.show('Please fill in all fields.', 'error'); return; }
+    if (!email || !password) {
+      toast.show('Please fill in all fields.', 'error');
+      return;
+    }
+
     setLoading(true);
     try {
-      await login(email, password);
+      const response = await fetch('http://localhost:8080/auth/user/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.message || 'Login failed');
+      }
+
+      const data = await response.json();
+
+      // Save JWT token to localStorage
+      if (data.token) {
+        localStorage.setItem('token', data.token);
+      }
+
       toast.show('Login successful!', 'success');
+
       const next = location.state?.next || '/dashboard';
-      setTimeout(() => navigate(next), 900);
+      navigate(next);
+
     } catch (err) {
       toast.show(err.message, 'error');
       setLoading(false);
@@ -67,6 +97,7 @@ export default function LoginPage() {
                 required
               />
             </div>
+
             <div>
               <label className="field-label" htmlFor="login-pass">Password</label>
               <PasswordInput
@@ -77,21 +108,16 @@ export default function LoginPage() {
               />
               <Link className="forgot-link" to="/forgot-password">Forgot password?</Link>
             </div>
+
             <button type="submit" className="btn-auth" disabled={loading}>
               {loading ? 'Signing in…' : 'Login'}
             </button>
           </form>
 
           <div className="auth-divider"><span>or</span></div>
-
-          {/* FIX: use API_BASE instead of hardcoded localhost */}
           <div className="social-grid">
-            {/* <a className="btn-social" href={`${API_BASE}/oauth2/authorization/google`}> */}
-              <GoogleIcon /> Google
-            {/* </a> */}
-            {/* <a className="btn-social" href={`${API_BASE}/oauth2/authorization/github`}> */}
-              <GitHubIcon /> GitHub
-            {/* </a> */}
+            <GoogleIcon /> Google
+            <GitHubIcon /> GitHub
           </div>
 
           <p className="auth-footer">

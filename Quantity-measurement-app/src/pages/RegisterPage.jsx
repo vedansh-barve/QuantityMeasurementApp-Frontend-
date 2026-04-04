@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import AuthBrand from '../components/AuthBrand';
 import PasswordInput from '../components/PasswordInput';
-// import { register, API_BASE } from '../api/client';
 import { useToast } from '../context/ToastContext';
 
 const PASSWORD_PATTERN = /^(?=.*[A-Z])(?=.*[@#$%^&*()+\-=])(?=.*[0-9]).{8,}$/;
@@ -54,14 +53,34 @@ export default function RegisterPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (password !== confirm) { toast.show('Passwords do not match.', 'error'); return; }
-    if (!PASSWORD_PATTERN.test(password)) {
-      toast.show('Password must be 8+ chars with 1 uppercase, 1 number, 1 special character.', 'error');
+
+    if (password !== confirm) {
+      toast.show('Passwords do not match.', 'error');
       return;
     }
+
+    if (!PASSWORD_PATTERN.test(password)) {
+      toast.show(
+        'Password must be 8+ chars with 1 uppercase, 1 number, 1 special character.',
+        'error'
+      );
+      return;
+    }
+
     setLoading(true);
+
     try {
-      await register(name, email, password);
+      const response = await fetch('http://localhost:8080/auth/user/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password }),
+      });
+
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.message || 'Registration failed');
+      }
+
       toast.show('Account created! Redirecting…', 'success');
       setTimeout(() => navigate('/dashboard'), 1200);
     } catch (err) {
@@ -83,27 +102,57 @@ export default function RegisterPage() {
           <form className="auth-form" onSubmit={handleSubmit} noValidate>
             <div>
               <label className="field-label" htmlFor="reg-name">Full Name</label>
-              <input className="field-input" type="text" id="reg-name" placeholder="e.g. John Doe"
-                autoComplete="name" value={name} onChange={e => setName(e.target.value)} required />
+              <input
+                className="field-input"
+                type="text"
+                id="reg-name"
+                placeholder="e.g. John Doe"
+                autoComplete="name"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                required
+              />
             </div>
+
             <div>
               <label className="field-label" htmlFor="reg-email">Email Address</label>
-              <input className="field-input" type="email" id="reg-email" placeholder="name@example.com"
-                autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required />
+              <input
+                className="field-input"
+                type="email"
+                id="reg-email"
+                placeholder="name@example.com"
+                autoComplete="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+              />
             </div>
+
             <div>
               <label className="field-label" htmlFor="reg-pass">Password</label>
-              <PasswordInput id="reg-pass" value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" />
+              <PasswordInput
+                id="reg-pass"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                autoComplete="new-password"
+              />
               <div className="strength-track">
                 <div className="strength-fill" style={{ width: strength.w, backgroundColor: strength.c }} />
               </div>
               <div className="strength-label" style={{ color: strength.c }}>{strength.t}</div>
             </div>
+
             <div>
               <label className="field-label" htmlFor="reg-confirm">Confirm Password</label>
-              <PasswordInput id="reg-confirm" value={confirm} onChange={e => setConfirm(e.target.value)} autoComplete="new-password" />
+              <PasswordInput
+                id="reg-confirm"
+                value={confirm}
+                onChange={e => setConfirm(e.target.value)}
+                autoComplete="new-password"
+              />
               {mismatch && <div className="field-error visible">Passwords do not match</div>}
             </div>
+
             <button type="submit" className="btn-auth" disabled={loading}>
               {loading ? 'Creating account…' : 'Create Account'}
             </button>
@@ -111,10 +160,11 @@ export default function RegisterPage() {
 
           <div className="auth-divider"><span>or</span></div>
           <div className="social-grid">
-            {/* <a className="btn-social" href={`${API_BASE}/oauth2/authorization/google`}><GoogleIcon /> Google</a>
-            <a className="btn-social" href={`${API_BASE}/oauth2/authorization/github`}><GitHubIcon /> GitHub</a> */}
+            {/* Future social login buttons */}
           </div>
-          <p className="auth-footer">Already have an account? <Link to="/login">Login</Link></p>
+          <p className="auth-footer">
+            Already have an account? <Link to="/login">Login</Link>
+          </p>
         </div>
       </div>
     </div>

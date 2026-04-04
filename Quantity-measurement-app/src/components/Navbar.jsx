@@ -1,17 +1,27 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-// import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
-  const { profile, logout } = useAuth();
   const navigate = useNavigate();
+  const [firstName, setFirstName] = useState('...');
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const name = payload.name || payload.sub || '';
+        setFirstName(name.split(' ')[0] || '...');
+      } catch {
+        setFirstName('...');
+      }
+    }
+  }, []);
 
   function handleLogout() {
-    logout();
+    localStorage.removeItem('token');
     navigate('/login');
   }
-
-  const firstName = profile?.name?.split(' ')[0] || '...';
 
   return (
     <nav className="main-navbar">

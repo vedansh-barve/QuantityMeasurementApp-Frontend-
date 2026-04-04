@@ -19,6 +19,7 @@ export default function App() {
       <ToastProvider>
         {/* <AuthProvider> */}
           <Routes>
+            <Route path="/" element={<Navigate to="/login" replace />} />
             {/* Public */}
             <Route path="/login"           element={<LoginPage />} />
             <Route path="/register"        element={<RegisterPage />} />
@@ -34,7 +35,7 @@ export default function App() {
             <Route path="/profile"   element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
 
             {/* Fallback */}
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
         {/* </AuthProvider> */}
       </ToastProvider>
